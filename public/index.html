@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="fa" dir="rtl">
 <head>
@@ -6,567 +7,652 @@
 <title>MAFIA NIGHT</title>
 <script src="/socket.io/socket.io.js"></script>
 <style>
-@import url('https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;600;700;800;900&display=swap');
-:root{--red:#b51f32;--red2:#ed344a;--bg:#09090d;--panel:#15151d;--muted:#9999a8;--gold:#c9a45b}
+@import url('https://fonts.googleapis.com/css2?family=Vazirmatn:wght@400;500;700;800&display=swap');
+
 *{box-sizing:border-box}
-body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% 20%,#42131d55,transparent 55%),linear-gradient(145deg,#08080b,#111018 55%,#09090d);color:#fff;font-family:'Vazirmatn',sans-serif}
-body:before{content:"MAFIA";position:fixed;z-index:-1;top:20%;left:50%;transform:translateX(-50%);font-family:Georgia,serif;font-size:clamp(100px,25vw,280px);font-weight:900;color:#ffffff06;letter-spacing:12px;pointer-events:none}
-button,input,select{font:inherit}
-button{cursor:pointer}
+body{
+ margin:0;
+ background:radial-gradient(ellipse at top,#35151d,#111018 48%,#08080c);
+ color:#fff;
+ font-family:Vazirmatn,Tahoma,sans-serif;
+ min-height:100vh;
+}
+body:before{
+ content:"MAFIA";
+ position:fixed;
+ top:10%;left:0;right:0;
+ text-align:center;
+ font-size:clamp(90px,24vw,260px);
+ font-weight:800;
+ color:#ffffff08;
+ pointer-events:none;
+ z-index:-1;
+}
+header{
+ height:65px;
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+ padding:0 20px;
+ border-bottom:1px solid #ffffff15;
+ background:#08080bdc;
+}
+.brand{font-weight:800;letter-spacing:3px}
+.brand span{color:#d33342}
+.status{font-size:12px;color:#aaa;display:flex;gap:8px;align-items:center}
+.dot{width:8px;height:8px;border-radius:50%;background:#888}
+main{width:min(900px,92%);margin:30px auto;position:relative}
 .hidden{display:none!important}
-header{height:70px;display:flex;align-items:center;justify-content:space-between;padding:0 6%;border-bottom:1px solid #ffffff12;background:#08080bc9;position:sticky;top:0;z-index:5;backdrop-filter:blur(15px)}
-.logo{font-family:Georgia,serif;font-size:24px;font-weight:900;letter-spacing:3px}
-.logo span{color:var(--red2)}
-.online{color:#7ddba0;font-size:12px;display:flex;align-items:center;gap:7px}
-.dot{width:8px;height:8px;border-radius:50%;background:#55d98b;box-shadow:0 0 12px #55d98b}
-main{width:min(950px,92%);margin:35px auto 70px}
-.screen{animation:appear .35s ease}
-@keyframes appear{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
-.hero{text-align:center;padding:35px 10px 28px}
-.eyebrow{color:var(--gold);font-size:12px;letter-spacing:5px;font-weight:700}
-h1{font-family:Georgia,serif;font-size:clamp(48px,12vw,85px);line-height:1;margin:18px 0;letter-spacing:5px;text-shadow:0 0 35px #c01e3744}
-h1 span{color:var(--red2)}
-.subtitle{color:#aaa;font-size:14px}
-.hero-art{width:100%;max-width:650px;height:190px;margin:25px auto;border:1px solid #ffffff15;border-radius:18px;overflow:hidden;position:relative;display:flex;align-items:center;justify-content:center;background:linear-gradient(0deg,#09090dee,#09090d55),radial-gradient(ellipse at center,#7e1d2b88,transparent 70%),repeating-linear-gradient(45deg,#21151a 0 2px,#111116 2px 8px)}
-.hero-art:before{content:"♠";position:absolute;font-size:170px;color:#ffffff0b}
-.table-art{position:relative;z-index:1;display:flex;gap:15px;align-items:center;font-size:44px;filter:drop-shadow(0 5px 12px #000)}
-.table-art span:nth-child(odd){transform:translateY(-13px)}
-.table-art span:nth-child(even){transform:translateY(10px)}
-.actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px;max-width:570px;margin:25px auto}
-.btn{border:1px solid #ffffff18;background:#1b1a22;color:#fff;border-radius:12px;padding:14px 18px;font-weight:700;transition:.2s}
-.btn:hover{transform:translateY(-2px);border-color:#d23b4d}
-.btn.primary{background:linear-gradient(135deg,#9d182b,#d52d42);border:0;box-shadow:0 8px 25px #a31b3033}
-.btn.gold{background:#a27c3e;color:#100d08;border:0}
-.btn.danger{background:#641725;border-color:#a52a3e}
-.btn.small{padding:9px 13px;font-size:12px}
-.btn:disabled{opacity:.4;cursor:not-allowed;transform:none}
-.panel{background:linear-gradient(145deg,#191821f5,#111118f5);border:1px solid #ffffff16;border-radius:18px;padding:23px;box-shadow:0 18px 55px #0005;margin-bottom:18px}
-.panel h2{margin:0 0 18px;font-size:20px}
-.field{margin:13px 0}
-.field label{display:block;color:#bbb;font-size:12px;margin-bottom:7px}
-.field input,.field select{width:100%;background:#0b0b10;border:1px solid #34333e;color:white;padding:13px;border-radius:10px;outline:none}
-.field input:focus,.field select:focus{border-color:var(--red2)}
-.form-actions{display:flex;gap:10px;margin-top:20px}
-.form-actions>*{flex:1}
-.section-title{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:15px}
-.section-title h2{margin:0}
-.muted{color:var(--muted);font-size:12px}
-.room-code{font-family:monospace;direction:ltr;letter-spacing:5px;font-size:28px;color:var(--gold);font-weight:900}
-.player-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
-.player{padding:13px 10px;background:#101017;border:1px solid #ffffff12;border-radius:12px;text-align:center}
-.avatar{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(145deg,#6e1d2c,#21121b);margin:0 auto 8px;font-size:21px}
-.player .pname{font-size:13px;font-weight:700;word-break:break-word}
-.player .pstatus{font-size:10px;color:#75d99b;margin-top:4px}
-.player.offline .pstatus{color:#e77b7b}
-.player.dead{opacity:.45}
-.badge{display:inline-block;padding:4px 9px;border-radius:20px;background:#762033;color:#ffd9df;font-size:10px}
-.game-grid{display:grid;grid-template-columns:1.2fr .8fr;gap:15px}
-.role-card{text-align:center;padding:28px 15px;border:1px solid #9d293d66;border-radius:16px;background:radial-gradient(ellipse at top,#6d192b55,transparent 70%),#111018}
-.role-symbol{font-size:55px}
-.role-name{font-size:27px;font-weight:900;color:#f05b6b;margin:10px}
-.role-note{color:#bbb;font-size:12px}
-.timer{font-size:45px;font-weight:900;color:var(--gold);font-variant-numeric:tabular-nums;text-align:center;margin:8px}
-.timer.urgent{color:#ff596c}
-.log-list{max-height:220px;overflow:auto;display:flex;flex-direction:column;gap:8px}
-.log-item{padding:9px 11px;background:#0d0d13;border-radius:8px;border-right:2px solid var(--red);font-size:12px;color:#ccc}
-.chat-box{height:220px;overflow:auto;background:#0c0c12;border-radius:10px;padding:10px;display:flex;flex-direction:column;gap:8px}
-.message{background:#1b1a23;border-radius:9px;padding:8px 10px;font-size:12px;max-width:95%;align-self:flex-start}
-.message b{color:#e85a6b;margin-left:5px}
-.chat-send{display:flex;gap:7px;margin-top:9px}
-.chat-send input{flex:1;min-width:0;background:#0c0c12;color:white;border:1px solid #35343e;border-radius:9px;padding:11px}
-.target-list{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
-.target{background:#191821;border:1px solid #34333e;color:white;border-radius:10px;padding:12px}
-.target.selected{border-color:var(--red2);background:#491522}
-.notice{border:1px solid #a87d3d55;background:#a87d3d12;padding:12px;border-radius:10px;font-size:12px;color:#e5c58b;margin:12px 0}
-footer{text-align:center;color:#666;font-size:11px;padding:20px}
-#toast{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#27232c;border:1px solid #ffffff22;color:white;padding:12px 18px;border-radius:10px;z-index:20;display:none;max-width:90%;text-align:center;box-shadow:0 8px 25px #0008;font-size:13px}
-@media(max-width:650px){main{margin-top:15px}.hero{padding-top:25px}.hero-art{height:145px}.table-art{font-size:34px}.game-grid{grid-template-columns:1fr}.panel{padding:17px}.actions{gap:9px}.btn{padding:12px 10px;font-size:13px}}
+.screen{animation:appear .3s ease}
+@keyframes appear{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.hero{text-align:center;padding:35px 10px 20px}
+.emblem{font-size:55px}
+h1{font-size:clamp(32px,8vw,55px);margin:8px 0}
+h1 b{color:#d33342}
+.subtitle{color:#b7aeb3;line-height:2;max-width:550px;margin:10px auto 25px}
+.panel{
+ background:linear-gradient(145deg,#1c1b24,#111118);
+ border:1px solid #ffffff18;
+ border-radius:18px;
+ padding:22px;
+ margin:15px 0;
+ box-shadow:0 15px 45px #0007;
+}
+.panel h2{margin:0 0 16px}
+.actions{
+ display:grid;
+ grid-template-columns:repeat(2,1fr);
+ gap:13px;
+ max-width:570px;
+ margin:20px auto;
+}
+button{
+ font-family:inherit;
+ cursor:pointer;
+ border:0;
+ border-radius:12px;
+ padding:13px 17px;
+ font-size:14px;
+ font-weight:700;
+}
+button:disabled{opacity:.4;cursor:not-allowed}
+.primary{
+ background:linear-gradient(135deg,#d23a48,#8f1b29);
+ color:white;
+}
+.secondary{background:#292731;color:white;border:1px solid #ffffff20}
+.ghost{background:transparent;color:#d4ad70;border:1px solid #b9935d66}
+.big{min-height:75px;font-size:17px}
+input,select{
+ width:100%;
+ padding:13px;
+ background:#0d0d13;
+ border:1px solid #3a3540;
+ border-radius:10px;
+ color:white;
+ font:inherit;
+ margin:6px 0 14px;
+ outline:none;
+}
+label{display:block;color:#ddd;font-size:13px}
+input:focus,select:focus{border-color:#d4ad70}
+.muted{color:#a4a0aa;font-size:13px;line-height:1.9}
+.topline{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.code{font-size:22px;letter-spacing:5px;color:#d4ad70;font-weight:800}
+.badge{background:#34212a;color:#f1a2a9;border:1px solid #79313d;padding:5px 10px;border-radius:30px;font-size:12px}
+.players{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:9px;margin-top:15px}
+.player{background:#24232d;border:1px solid #ffffff12;border-radius:12px;padding:12px;display:flex;align-items:center;gap:9px}
+.avatar{width:34px;height:34px;border-radius:10px;background:#49212a;display:grid;place-items:center}
+.pname{font-size:13px;font-weight:700;flex:1}
+.pstatus{font-size:10px;color:#57c991}
+.offline .pstatus{color:#e0a45d}
+.dead{opacity:.4}
+#toast{
+ display:none;position:fixed;bottom:22px;left:50%;
+ transform:translateX(-50%);
+ background:#292630;border:1px solid #63515a;
+ padding:12px 18px;border-radius:12px;z-index:20;
+ max-width:90%;
+}
+.rolebox{text-align:center;border:1px solid #9a6b45;background:#281c23;padding:20px;border-radius:16px;margin-bottom:16px}
+#roleSymbol{font-size:38px}
+#roleName{font-size:25px;color:#d4ad70;font-weight:800}
+#roleNote{color:#c9bfc2;font-size:13px}
+#timer{font-size:28px;font-weight:800;color:#d4ad70;direction:ltr}
+#timer.urgent{color:#ff5968}
+.targets{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;margin:12px 0}
+.target{background:#25232d;border:1px solid #49424e;color:white}
+.target.selected{border-color:#d4ad70;background:#47352c}
+.log-list{max-height:190px;overflow:auto;display:flex;flex-direction:column;gap:7px}
+.log-item{padding:9px;background:#22212a;border-radius:9px;font-size:12px}
+.chat{height:170px;overflow:auto;background:#0d0d13;border:1px solid #35313b;border-radius:10px;padding:10px}
+.message{font-size:12px;padding:6px;border-bottom:1px solid #ffffff0c;display:flex;gap:7px}
+.message b{color:#d4ad70}
+footer{text-align:center;color:#716b76;padding:20px;border-top:1px solid #ffffff10;font-size:11px}
+@media(max-width:560px){
+ header{padding:0 13px}
+ .panel{padding:17px}
+ .actions{grid-template-columns:1fr}
+ .row{flex-direction:column}
+}
 </style>
 </head>
 <body>
+
 <header>
-  <div class="logo">MAFIA <span>NIGHT</span></div>
-  <div class="online"><span class="dot" id="connectionDot"></span><span id="connectionText">در حال اتصال...</span></div>
+ <div class="brand">MAFIA <span>NIGHT</span></div>
+ <div class="status">
+  <i class="dot" id="connectionDot"></i>
+  <span id="connectionText">در حال اتصال...</span>
+ </div>
 </header>
+
 <main>
 
 <section id="homeScreen" class="screen">
-  <div class="hero">
-    <div class="eyebrow">THE NIGHT IS NOT OVER</div>
-    <h1>MAFIA <span>NIGHT</span></h1>
-    <div class="subtitle">اعتماد کن... اما به چه کسی؟</div>
-    <div class="hero-art">
-      <div class="table-art"><span>🕵️</span><span>🎩</span><span>🕶️</span><span>♟️</span><span>🎭</span><span>🕵️</span></div>
-    </div>
-    <div class="actions">
-      <button class="btn primary" onclick="showScreen('createScreen')">＋ ساخت اتاق</button>
-      <button class="btn" onclick="showScreen('joinScreen')">↪ ورود به اتاق</button>
-    </div>
-    <div class="muted">بازی آنلاین مافیا | حداکثر ۲۴ بازیکن + سازنده</div>
-  </div>
+ <div class="hero">
+  <div class="emblem">🎭</div>
+  <h1>MAFIA <b>NIGHT</b></h1>
+  <p class="subtitle">شب پر از راز است؛ به هیچ‌کس اعتماد نکن. اتاق بساز، دوستانت را دعوت کن و بازی را آغاز کن.</p>
+ </div>
+ <div class="actions">
+  <button class="primary big" onclick="showScreen('createScreen')">＋ ساخت اتاق</button>
+  <button class="secondary big" onclick="showScreen('joinScreen')">↪ ورود به اتاق</button>
+ </div>
+ <p class="muted" style="text-align:center">برای شروع بازی حداقل ۶ بازیکن لازم است.</p>
 </section>
 
 <section id="createScreen" class="screen hidden">
-  <div class="panel">
-    <h2>♛ ساخت اتاق جدید</h2>
-    <div class="field"><label>نام اتاق</label><input id="roomName" maxlength="30" placeholder="مثلاً شب مافیا"></div>
-    <div class="field"><label>نام شما</label><input id="hostName" maxlength="20" placeholder="نام بازیکن"></div>
-    <div class="field">
-      <label>ظرفیت بازیکنان (بدون سازنده)</label>
-      <select id="capacity">
-        <option value="6">۶ بازیکن</option><option value="8" selected>۸ بازیکن</option><option value="10">۱۰ بازیکن</option><option value="12">۱۲ بازیکن</option><option value="16">۱۶ بازیکن</option><option value="20">۲۰ بازیکن</option><option value="24">۲۴ بازیکن</option>
-      </select>
-    </div>
-    <div class="form-actions">
-      <button class="btn primary" onclick="createRoom()">ساخت اتاق</button>
-      <button class="btn" onclick="showScreen('homeScreen')">بازگشت</button>
-    </div>
+ <div class="panel">
+  <div class="topline">
+   <h2>ساخت اتاق جدید</h2>
+   <button class="ghost" onclick="showScreen('homeScreen')">بازگشت</button>
   </div>
+  <label>نام اتاق</label>
+  <input id="roomName" maxlength="30" placeholder="مثلاً شب سرخ">
+  <label>نام شما</label>
+  <input id="hostName" maxlength="20" placeholder="نام بازیکن">
+  <label>ظرفیت بازیکنان (به‌جز سازنده)</label>
+  <select id="capacity">
+   <option value="7">۷ نفر</option>
+   <option value="9">۹ نفر</option>
+   <option value="11">۱۱ نفر</option>
+   <option value="15">۱۵ نفر</option>
+   <option value="19">۱۹ نفر</option>
+   <option value="23">۲۳ نفر</option>
+  </select>
+  <button class="primary" style="width:100%" onclick="createRoom()">ساخت اتاق</button>
+ </div>
 </section>
 
 <section id="joinScreen" class="screen hidden">
-  <div class="panel">
-    <h2>↪ ورود به اتاق</h2>
-    <div class="field"><label>نام شما</label><input id="joinName" maxlength="20" placeholder="نام بازیکن"></div>
-    <div class="field"><label>کد اتاق</label><input id="joinCode" maxlength="6" placeholder="مثلاً A1B2C3" style="direction:ltr;text-transform:uppercase"></div>
-    <div class="form-actions">
-      <button class="btn primary" onclick="joinRoom()">ورود به بازی</button>
-      <button class="btn" onclick="showScreen('homeScreen')">بازگشت</button>
-    </div>
+ <div class="panel">
+  <div class="topline">
+   <h2>ورود به اتاق</h2>
+   <button class="ghost" onclick="showScreen('homeScreen')">بازگشت</button>
   </div>
+  <label>نام بازیکن</label>
+  <input id="joinName" maxlength="20" placeholder="نام شما">
+  <label>کد اتاق</label>
+  <input id="joinCode" maxlength="6" placeholder="مثلاً A1B2C3" style="direction:ltr">
+  <button class="primary" style="width:100%" onclick="joinRoom()">ورود به بازی</button>
+ </div>
 </section>
 
 <section id="lobbyScreen" class="screen hidden">
+ <div class="panel">
+  <div class="topline">
+   <div>
+    <div class="muted">اتاق بازی</div>
+    <h2 id="lobbyRoomName">—</h2>
+   </div>
+   <span class="badge" id="playerCount">۰ نفر</span>
+  </div>
+  <div class="topline" style="background:#0d0d13;padding:13px;border-radius:12px">
+   <div>
+    <div class="muted">کد دعوت</div>
+    <div class="code" id="lobbyCode">------</div>
+   </div>
+   <button class="secondary" onclick="copyCode()">کپی کد</button>
+  </div>
+  <h3>بازیکنان حاضر</h3>
+  <div id="lobbyPlayers" class="players"></div>
+  <p class="muted" id="startHint">منتظر بازیکنان دیگر...</p>
+  <button id="startButton" class="primary" style="width:100%" onclick="startGame()">شروع بازی</button>
+ </div>
+</section>
+'''
+
+<!-- GAME SCREEN -->
+<section id="gameScreen" class="screen hidden">
   <div class="panel">
-    <div class="section-title"><h2>♟️ لابی بازی</h2><span class="badge">در انتظار بازیکنان</span></div>
-    <div class="muted">نام اتاق</div>
-    <div id="lobbyRoomName" style="font-size:20px;font-weight:800;margin:5px 0 15px">—</div>
-    <div class="muted">کد ورود به اتاق</div>
-    <div class="section-title"><div class="room-code" id="lobbyCode">------</div><button class="btn small" onclick="copyCode()">کپی کد</button></div>
-    <div class="notice">این کد را برای دوستانت بفرست تا وارد اتاق شوند.</div>
-    <div class="section-title"><h2>بازیکنان حاضر</h2><span class="muted" id="playerCount">۰ نفر</span></div>
-    <div class="player-list" id="lobbyPlayers"></div>
-    <div class="notice" id="startHint">برای شروع بازی حداقل ۶ بازیکن لازم است.</div>
-    <button class="btn primary" id="startButton" style="width:100%" onclick="startGame()">شروع بازی</button>
-    <button class="btn" style="width:100%;margin-top:9px" onclick="leaveToHome()">بازگشت به صفحه اصلی</button>
+    <div class="topline">
+      <span class="badge" id="dayBadge">روز اول</span>
+      <span class="badge" id="timer">00:00</span>
+    </div>
+
+    <div class="rolebox">
+      <div id="roleSymbol" style="font-size:42px">♟</div>
+      <h2 id="roleName">نقش شما</h2>
+      <p id="roleNote">نقش شما در بازی</p>
+    </div>
+
+    <h2 id="phaseTitle">آماده بازی</h2>
+    <p id="gameMessage">منتظر شروع مرحله هستیم...</p>
+    <p id="speakerInfo"></p>
+
+    <!-- NIGHT ACTIONS -->
+    <div id="nightActions" class="panel hidden">
+      <h3>🌙 عملیات شب</h3>
+      <p id="nightInstruction">یک بازیکن را انتخاب کنید.</p>
+      <div id="targetList" class="players"></div>
+      <button id="submitNight" class="primary">تأیید انتخاب</button>
+      <button id="skipNight" class="secondary">رد کردن</button>
+    </div>
+
+    <div id="detectiveResult" class="panel hidden">
+      <h3>نتیجه بررسی کارآگاه</h3>
+      <p id="detectiveText"></p>
+    </div>
+
+    <!-- VOTING -->
+    <div id="voteArea" class="panel hidden">
+      <h3>🗳 رأی‌گیری</h3>
+      <p id="voteProgress">بازیکن موردنظر را انتخاب کنید.</p>
+      <div id="voteTargets" class="players"></div>
+      <button id="submitVote" class="primary">ثبت رأی</button>
+    </div>
+
+    <h3>بازیکنان بازی</h3>
+    <div id="gamePlayers" class="players"></div>
+  </div>
+
+  <!-- CHAT -->
+  <div class="panel">
+    <h3>💬 گفت‌وگو</h3>
+    <div id="chatBox" class="chatbox"></div>
+    <div class="chatform">
+      <input id="chatInput" placeholder="پیام خود را بنویسید...">
+      <button id="sendChat" class="primary">ارسال</button>
+    </div>
+  </div>
+
+  <!-- GAME LOG -->
+  <div class="panel">
+    <h3>📜 اتفاقات بازی</h3>
+    <div id="logList"></div>
   </div>
 </section>
 
-<!-- ادامه در قسمت دوم -->
+<!-- GAME ENDED -->
+<section id="endedScreen" class="screen hidden">
+  <div class="panel center">
+    <div style="font-size:60px">🏆</div>
+    <h1>پایان بازی</h1>
+    <h2 id="winnerText">برنده بازی</h2>
+    <div id="finalLogs"></div>
+    <button class="primary" onclick="location.reload()">
+      بازگشت به صفحه اصلی
+    </button>
+  </div>
+    </section>
+
 </main>
-<footer>MAFIA NIGHT · یک شب پر از راز</footer>
+
+<footer>
+  MAFIA NIGHT — بازی آنلاین مافیا
+</footer>
+
 <div id="toast"></div>
-</body>
-</html>
 
 <script>
 const socket = io();
 
-let myRoomCode = "";
-let isHost = false;
-let currentRoom = null;
-let myRole = null;
-let nightRole = null;
+let roomCode = "";
+let myId = "";
+let myRole = "";
 let selectedTarget = null;
-let selectedVote = null;
-let timerInterval = null;
-let timerEnd = 0;
-let latestLogs = [];
+let currentPlayers = [];
+let currentRoom = null;
+let votingOpen = false;
 
-const screens = [
-  "homeScreen","createScreen","joinScreen",
-  "lobbyScreen","gameScreen","endedScreen"
-];
+const $ = id => document.getElementById(id);
 
-function showScreen(id){
-  screens.forEach(x=>document.getElementById(x).classList.add("hidden"));
-  document.getElementById(id).classList.remove("hidden");
+function showScreen(id) {
+  document.querySelectorAll(".screen").forEach(s => s.classList.add("hidden"));
+  $(id).classList.remove("hidden");
 }
 
-function toast(text){
-  const el=document.getElementById("toast");
-  el.textContent=text;
-  el.style.display="block";
-  clearTimeout(el._timeout);
-  el._timeout=setTimeout(()=>el.style.display="none",3200);
+function toast(message) {
+  const box = $("toast");
+  box.textContent = message;
+  box.classList.add("show");
+  setTimeout(() => box.classList.remove("show"), 3000);
 }
 
-function connectionStatus(ok,text){
-  document.getElementById("connectionDot").style.background=ok?"#55d98b":"#e34b5b";
-  document.getElementById("connectionText").textContent=text;
+function emitError(message) {
+  toast(message || "خطایی رخ داد.");
 }
 
-socket.on("connect",()=>{
-  connectionStatus(true,"متصل به سرور");
+socket.on("connect", () => {
+  myId = socket.id;
+  $("connectionDot").style.background = "#35d07f";
+  $("connectionText").textContent = "متصل به سرور";
 });
 
-socket.on("disconnect",()=>{
-  connectionStatus(false,"اتصال قطع شد");
-  toast("ارتباط با سرور قطع شد.");
+socket.on("disconnect", () => {
+  $("connectionDot").style.background = "#e04444";
+  $("connectionText").textContent = "ارتباط قطع شد";
 });
 
-socket.on("connect_error",()=>{
-  connectionStatus(false,"خطا در اتصال");
+socket.on("connect_error", () => {
+  $("connectionText").textContent = "اتصال ناموفق";
 });
 
-socket.on("server:connected",()=>{
-  connectionStatus(true,"متصل به سرور");
-});
+socket.on("error:message", emitError);
 
-socket.on("error:message",message=>toast(message));
+function createRoom() {
+  const name = $("roomName").value.trim();
+  const hostName = $("hostName").value.trim();
+  const capacity = Number($("capacity").value);
 
-function createRoom(){
-  if(!socket.connected)return toast("هنوز به سرور متصل نشده‌ای.");
-  const name=document.getElementById("roomName").value.trim();
-  const hostName=document.getElementById("hostName").value.trim();
-  const capacity=Number(document.getElementById("capacity").value);
-  if(!name||!hostName)return toast("نام اتاق و نام خودت را وارد کن.");
-  socket.emit("room:create",{name,hostName,capacity});
+  if (!name || !hostName) return toast("نام اتاق و نام بازیکن را وارد کنید.");
+
+  socket.emit("room:create", {
+    name,
+    hostName,
+    capacity
+  });
 }
 
-function joinRoom(){
-  if(!socket.connected)return toast("هنوز به سرور متصل نشده‌ای.");
-  const name=document.getElementById("joinName").value.trim();
-  const code=document.getElementById("joinCode").value.trim().toUpperCase();
-  if(!name||!code)return toast("نام و کد اتاق را وارد کن.");
-  socket.emit("room:join",{name,code});
+function joinRoom() {
+  const name = $("joinName").value.trim();
+  const code = $("joinCode").value.trim().toUpperCase();
+
+  if (!name || !code) return toast("نام و کد اتاق را وارد کنید.");
+
+  socket.emit("room:join", { name, code });
 }
 
-socket.on("room:created",room=>{
-  myRoomCode=room.code;
-  isHost=true;
-  updateRoom(room);
-  showScreen("lobbyScreen");
+function startGame() {
+  if (!roomCode) return;
+  socket.emit("game:start", roomCode);
+}
+
+function renderPlayers(containerId, players, selectable = false) {
+  const container = $(containerId);
+  container.innerHTML = "";
+
+  players.forEach(player => {
+    const item = document.createElement("div");
+    item.className = "player";
+
+    if (selectable && player.alive && player.id !== myId) {
+      item.style.cursor = "pointer";
+      item.onclick = () => {
+        selectedTarget = player.id;
+        container.querySelectorAll(".player").forEach(p => {
+          p.classList.remove("selected");
+        });
+        item.classList.add("selected");
+      };
+    }
+
+    const avatar = document.createElement("div");
+    avatar.className = "avatar";
+    avatar.textContent = (player.name || "?").slice(0, 1);
+
+    const info = document.createElement("div");
+    info.className = "pname";
+    info.textContent = player.name || "بازیکن";
+
+    const status = document.createElement("div");
+    status.className = "pstatus";
+    status.textContent = !player.alive
+      ? "حذف شده"
+      : player.connected === false
+      ? "قطع اتصال"
+      : "زنده";
+
+    item.append(avatar, info, status);
+
+    if (player.isHost) {
+      const host = document.createElement("span");
+      host.className = "badge";
+      host.textContent = "میزبان";
+      item.append(host);
+    }
+
+    container.appendChild(item);
+  });
+}
+
+function updateRoom(room) {
+  currentRoom = room;
+  currentPlayers = room.players || [];
+
+  $("lobbyRoomName").textContent = room.name || "اتاق بازی";
+  $("playerCount").textContent =
+    currentPlayers.length + " / " + room.capacity;
+
+  $("lobbyCode").textContent = room.code || roomCode;
+
+  renderPlayers("lobbyPlayers", currentPlayers);
+
+  const isHost = currentPlayers.some(
+    p => p.id === myId && p.isHost
+  );
+
+  $("startButton").classList.toggle("hidden", !isHost);
+
+  $("startHint").textContent = isHost
+    ? "برای شروع بازی روی دکمه زیر بزنید."
+    : "منتظر شروع بازی توسط میزبان باشید.";
+
+  renderPlayers("gamePlayers", currentPlayers);
+}
+
+socket.on("room:created", data => {
+  roomCode = data.code || data.room?.code || "";
   toast("اتاق با موفقیت ساخته شد.");
-});
-
-socket.on("room:joined",room=>{
-  myRoomCode=room.code;
-  isHost=false;
-  updateRoom(room);
   showScreen("lobbyScreen");
-  toast("با موفقیت وارد اتاق شدی.");
 });
 
-socket.on("room:update",room=>{
-  if(room.code!==myRoomCode)return;
+socket.on("room:joined", data => {
+  roomCode = data.code || data.room?.code || roomCode;
+  toast("با موفقیت وارد اتاق شدید.");
+  showScreen("lobbyScreen");
+});
+
+socket.on("room:update", room => {
+  if (!room) return;
+  if (room.code) roomCode = room.code;
+
   updateRoom(room);
-  if(room.phase==="ended"){
-    showScreen("endedScreen");
-  }else if(room.phase!=="lobby"){
+
+  if (room.phase && room.phase !== "lobby") {
     showScreen("gameScreen");
   }
 });
 
-function updateRoom(room){
-  currentRoom=room;
-  document.getElementById("lobbyRoomName").textContent=room.name;
-  document.getElementById("lobbyCode").textContent=room.code;
-  document.getElementById("playerCount").textContent=
-    room.players.length+" / "+(room.capacity+1)+" نفر";
+socket.on("game:role", data => {
+  myRole = typeof data === "string" ? data : data.role;
 
-  renderPlayers("lobbyPlayers",room.players);
-  renderPlayers("gamePlayers",room.players);
-
-  const start=document.getElementById("startButton");
-  start.classList.toggle("hidden",!isHost);
-  start.disabled=room.players.length<6;
-
-  document.getElementById("startHint").textContent=
-    room.players.length<6
-    ?"برای شروع بازی حداقل ۶ بازیکن لازم است."
-    :"تعداد بازیکنان برای شروع بازی کافی است.";
-
-  document.getElementById("dayBadge").textContent=
-    room.day===0?"شب اول":"روز "+room.day;
-}
-
-function renderPlayers(elementId,players){
-  const el=document.getElementById(elementId);
-  if(!el)return;
-  el.innerHTML="";
-  players.forEach(p=>{
-    const div=document.createElement("div");
-    div.className="player"+(!p.connected?" offline":"")+(!p.alive?" dead":"");
-
-    const avatar=document.createElement("div");
-    avatar.className="avatar";
-    avatar.textContent=p.isHost?"👑":"🎭";
-
-    const name=document.createElement("div");
-    name.className="pname";
-    name.textContent=p.name+(p.isHost?" (سازنده)":"");
-
-    const status=document.createElement("div");
-    status.className="pstatus";
-    status.textContent=!p.alive?"خارج از بازی":p.connected?"آنلاین":"آفلاین";
-
-    div.append(avatar,name,status);
-    el.appendChild(div);
-  });
-}
-
-function copyCode(){
-  if(!myRoomCode)return;
-  if(navigator.clipboard){
-    navigator.clipboard.writeText(myRoomCode)
-      .then(()=>toast("کد اتاق کپی شد."))
-      .catch(()=>toast("کد اتاق: "+myRoomCode));
-  }else{
-    toast("کد اتاق: "+myRoomCode);
-  }
-}
-
-function startGame(){
-  if(!isHost)return;
-  socket.emit("game:start",myRoomCode);
-}
-
-socket.on("game:role",data=>{
-  myRole=data.role;
-  const symbols={
-    "مافیا":"🎩",
-    "دکتر":"🩺",
-    "کارآگاه":"🕵️",
-    "شهروند":"♟️"
+  const roleSettings = {
+    "مافیا": ["🔪", "مافیا", "در شب با گروه مافیا همکاری کنید."],
+    "دکتر": ["🩺", "دکتر", "در شب یک بازیکن را نجات دهید."],
+    "کارآگاه": ["🔎", "کارآگاه", "در شب هویت یک بازیکن را بررسی کنید."],
+    "شهروند": ["👤", "شهروند", "با گفت‌وگو و رأی‌گیری مافیا را پیدا کنید."]
   };
 
-  document.getElementById("roleSymbol").textContent=symbols[data.role]||"🎭";
-  document.getElementById("roleName").textContent=data.role;
-  document.getElementById("roleNote").textContent=
-    data.role==="مافیا"
-    ?"هم‌تیمی‌ها: "+(data.allies.length?data.allies.join("، "):"شما تنها مافیا هستید.")
-    :"نقش خود را محرمانه نگه دار.";
+  const info = roleSettings[myRole] || ["♟", myRole, "نقش شما در بازی"];
+
+  $("roleSymbol").textContent = info[0];
+  $("roleName").textContent = info[1];
+  $("roleNote").textContent = info[2];
 
   showScreen("gameScreen");
+  toast("نقش شما مشخص شد.");
 });
 
-socket.on("game:log",logs=>{
-  latestLogs=logs||[];
-  renderLogs();
-});
+socket.on("game:log", logs => {
+  const list = $("logList");
+  const items = Array.isArray(logs) ? logs : [logs];
 
-function renderLogs(){
-  const el=document.getElementById("logList");
-  const final=document.getElementById("finalLogs");
-  el.innerHTML="";
-  final.innerHTML="";
+  items.forEach(log => {
+    const text = typeof log === "string" ? log : log.text;
+    if (!text) return;
 
-  latestLogs.slice().reverse().forEach(item=>{
-    const div=document.createElement("div");
-    div.className="log-item";
-    div.textContent=item.text;
-    el.appendChild(div);
-    final.appendChild(div.cloneNode(true));
-  });
-}
+    const row = document.createElement("div");
+    row.className = "logitem";
+    row.textContent = text;
+    list.prepend(row);
 
-function startTimer(seconds){
-  clearInterval(timerInterval);
-  timerEnd=Date.now()+seconds*1000;
-  updateTimer();
-  timerInterval=setInterval(updateTimer,250);
-}
-
-function updateTimer(){
-  const left=Math.max(0,Math.ceil((timerEnd-Date.now())/1000));
-  const min=String(Math.floor(left/60)).padStart(2,"0");
-  const sec=String(left%60).padStart(2,"0");
-  const el=document.getElementById("timer");
-
-  el.textContent=min+":"+sec;
-  el.classList.toggle("urgent",left<=10);
-
-  if(left<=0)clearInterval(timerInterval);
-}
-
-function hideGameActions(){
-  document.getElementById("nightActions").classList.add("hidden");
-  document.getElementById("voteArea").classList.add("hidden");
-  document.getElementById("detectiveResult").classList.add("hidden");
-  document.getElementById("speakerInfo").textContent="";
-}
-
-socket.on("night:status",data=>{
-  document.getElementById("phaseTitle").textContent="🌙 مرحله شب";
-  document.getElementById("gameMessage").textContent="شب در جریان است...";
-  document.getElementById("dayBadge").textContent="شب";
-  hideGameActions();
-  startTimer(data.seconds);
-});
-
-socket.on("night:turn",data=>{
-  nightRole=data.role;
-  selectedTarget=null;
-
-  document.getElementById("nightActions").classList.remove("hidden");
-  document.getElementById("nightInstruction").textContent=
-    data.role==="مافیا"?"مافیا: هدف خود را انتخاب کنید."
-    :data.role==="دکتر"?"دکتر: بازیکنی را برای محافظت انتخاب کن."
-    :"کارآگاه: بازیکنی را برای بررسی انتخاب کن.";
-
-  const list=document.getElementById("targetList");
-  list.innerHTML="";
-
-  data.players.forEach(p=>{
-    const b=document.createElement("button");
-    b.className="target";
-    b.textContent=p.name;
-
-    b.onclick=()=>{
-      selectedTarget=p.id;
-      [...list.children].forEach(x=>x.classList.remove("selected"));
-      b.classList.add("selected");
-      document.getElementById("submitNight").disabled=false;
-    };
-
-    list.appendChild(b);
+    if (text.includes("رأی‌گیری فعال است")) {
+      votingOpen = true;
+      $("voteArea").classList.remove("hidden");
+      renderPlayers("voteTargets", currentPlayers, true);
+    }
   });
 
-  document.getElementById("submitNight").disabled=true;
-  document.getElementById("gameMessage").textContent="نوبت "+data.role;
-  startTimer(data.seconds);
-});
-
-function submitNightAction(){
-  if(!nightRole||!selectedTarget)return toast("یک بازیکن را انتخاب کن.");
-
-  socket.emit("night:action",{
-    code:myRoomCode,
-    targetId:selectedTarget
-  });
-
-  document.getElementById("nightActions").classList.add("hidden");
-  document.getElementById("gameMessage").textContent="انتخاب ارسال شد؛ منتظر بمان.";
-}
-
-function skipNight(){
-  if(!nightRole)return;
-
-  socket.emit("night:action",{
-    code:myRoomCode,
-    targetId:null
-  });
-
-  document.getElementById("nightActions").classList.add("hidden");
-  document.getElementById("gameMessage").textContent="از این مرحله عبور کردی.";
-}
-
-socket.on("night:submitted",message=>toast(message));
-
-socket.on("detective:result",data=>{
-  const el=document.getElementById("detectiveResult");
-  el.classList.remove("hidden");
-  el.textContent=data.name+" : "+(data.mafia?"مافیاست.":"مافیا نیست.");
-});
-
-socket.on("day:speaker",data=>{
-  hideGameActions();
-
-  document.getElementById("phaseTitle").textContent="☀️ گفت‌وگوی روز";
-  document.getElementById("dayBadge").textContent="روز "+(currentRoom?.day||1);
-  document.getElementById("gameMessage").textContent="نوبت صحبت بازیکن";
-  document.getElementById("speakerInfo").textContent=
-    "در حال صحبت: "+data.name+" | نفر "+data.index+" از "+data.total;
-
-  startTimer(data.seconds);
-});
-
-socket.on("vote:update",data=>{
-  document.getElementById("voteProgress").textContent=
-    "رأی‌های ثبت‌شده: "+data.count+" از "+data.total;
-});
-
-socket.on("game:log",logs=>{
-  const last=logs?.[logs.length-1]?.text||"";
-
-  if(last.includes("رأی‌گیری فعال است")){
-    showVoting();
-  }
-
-  if(last.includes("برنده شدند")){
-    document.getElementById("winnerText").textContent=last;
+  if (items.some(x => String(typeof x === "string" ? x : x.text).includes("پایان بازی"))) {
     showScreen("endedScreen");
   }
 });
 
-function showVoting(){
-  hideGameActions();
+socket.on("night:status", data => {
+  $("dayBadge").textContent =
+    data.day ? "شب " + data.day : "شب";
 
-  document.getElementById("phaseTitle").textContent="🗳️ رأی‌گیری";
-  document.getElementById("gameMessage").textContent="زمان رأی‌گیری فرا رسیده است.";
-  document.getElementById("voteArea").classList.remove("hidden");
-  document.getElementById("timer").textContent="—";
-
-  selectedVote=null;
-
-  const list=document.getElementById("voteTargets");
-  list.innerHTML="";
-
-  (currentRoom?.players||[]).filter(p=>p.alive).forEach(p=>{
-    if(p.id===socket.id)return;
-
-    const b=document.createElement("button");
-    b.className="target";
-    b.textContent=p.name;
-
-    b.onclick=()=>{
-      selectedVote=p.id;
-      [...list.children].forEach(x=>x.classList.remove("selected"));
-      b.classList.add("selected");
-    };
-
-    list.appendChild(b);
-  });
-}
-
-function submitVote(){
-  if(!selectedVote)return toast("یک بازیکن را برای رأی انتخاب کن.");
-
-  socket.emit("game:vote",{
-    code:myRoomCode,
-    targetId:selectedVote
-  });
-
-  document.getElementById("voteArea").classList.add("hidden");
-  toast("رأی تو ثبت شد.");
-}
-
-socket.on("chat:message",data=>{
-  const box=document.getElementById("chatBox");
-  const msg=document.createElement("div");
-  msg.className="message";
-
-  const name=document.createElement("b");
-  name.textContent=data.name+":";
-
-  const text=document.createElement("span");
-  text.textContent=data.text;
-
-  msg.append(name,text);
-  box.appendChild(msg);
-  box.scrollTop=box.scrollHeight;
+  $("phaseTitle").textContent = "🌙 شب";
+  $("gameMessage").textContent = "شهر در خواب است...";
+  $("nightActions").classList.add("hidden");
+  $("voteArea").classList.add("hidden");
+  $("detectiveResult").classList.add("hidden");
+  $("speakerInfo").textContent = "";
+  votingOpen = false;
 });
 
-function sendChat(){
-  const input=document.getElementById("chatInput");
-  const text=input.value.trim();
+socket.on("night:turn", data => {
+  $("nightActions").classList.remove("hidden");
+  $("nightInstruction").textContent =
+    data.message || "هدف خود را انتخاب کنید.";
 
-  if(!text)return;
+  selectedTarget = null;
 
-  socket.emit("chat:send",{
-    code:myRoomCode,
+  const targets = (data.players || currentPlayers).filter(
+    p => p.alive && p.id !== myId
+  );
+
+  renderPlayers("targetList", targets, true);
+});
+
+socket.on("night:submitted", () => {
+  $("nightActions").classList.add("hidden");
+  toast("انتخاب شما ثبت شد.");
+});
+
+socket.on("detective:result", data => {
+  $("detectiveResult").classList.remove("hidden");
+  $("detectiveText").textContent =
+    data.result || data.message || "نتیجه بررسی دریافت شد.";
+});
+
+socket.on("day:speaker", data => {
+  $("nightActions").classList.add("hidden");
+  $("phaseTitle").textContent = "☀️ روز";
+  $("dayBadge").textContent = "روز " + (data.day || "");
+  $("gameMessage").textContent =
+    data.message || "زمان گفت‌وگوی بازیکنان است.";
+
+  $("speakerInfo").textContent = data.playerName
+    ? "نوبت صحبت: " + data.playerName
+    : "";
+
+  $("voteArea").classList.add("hidden");
+});
+
+socket.on("vote:update", data => {
+  $("voteArea").classList.remove("hidden");
+  $("voteProgress").textContent =
+    data.message || "رأی‌ها در حال ثبت هستند.";
+});
+
+socket.on("chat:message", data => {
+  const box = $("chatBox");
+  const row = document.createElement("div");
+  row.className = "chatmessage";
+
+  const name = document.createElement("b");
+  name.textContent = (data.name || "بازیکن") + ": ";
+
+  const message = document.createElement("span");
+  message.textContent = data.text || "";
+
+  row.append(name, message);
+  box.appendChild(row);
+  box.scrollTop = box.scrollHeight;
+});
+
+function submitNight(targetId = selectedTarget) {
+  if (!roomCode) return;
+  socket.emit("night:action", {
+    code: roomCode,
+    targetId: targetId || null
+  });
+}
+
+function submitVote() {
+  if (!selectedTarget) return toast("ابتدا یک بازیکن انتخاب کنید.");
+
+  socket.emit("game:vote", {
+    code: roomCode,
+    targetId: selectedTarget
+  });
+
+  $("voteArea").classList.add("hidden");
+  selectedTarget = null;
+  toast("رأی شما ثبت شد.");
+}
+
+function sendChat() {
+  const text = $("chatInput").value.trim();
+  if (!text || !roomCode) return;
+
+  socket.emit("chat:send", {
+    code: roomCode,
     text
   });
 
-  input.value="";
+  $("chatInput").value = "";
 }
 
-function leaveToHome(){
-  if(confirm("به صفحه اصلی برگردی؟")){
-    location.reload();
-  }
-}
+$("sendChat").addEventListener("click", sendChat);
+
+$("chatInput").addEventListener("keydown", event => {
+  if (event.key === "Enter") sendChat();
+});
+
+$("submitNight").addEventListener("click", () => {
+  submitNight();
+});
+
+$("skipNight").addEventListener("click", () => {
+  submitNight(null);
+});
+
+$("submitVote").addEventListener("click", submitVote);
+
+$("createButton").addEventListener("click", createRoom);
+$("joinButton").addEventListener("click", joinRoom);
+$("startButton").addEventListener("click", startGame);
+
+$("backFromCreate").addEventListener("click", () => showScreen("homeScreen"));
+$("backFromJoin").addEventListener("click", () => showScreen("homeScreen"));
+
+$("openCreate").addEventListener("click", () => showScreen("createScreen"));
+$("openJoin").addEventListener("click", () => showScreen("joinScreen"));
+
 </script>
 </body>
 </html>
