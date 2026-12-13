@@ -48,7 +48,27 @@ const socket=io();let currentCode="",isHost=false,myRole="",roomData=null,active
 function show(id){["home","create","join","lobby","game"].forEach(x=>document.getElementById(x).classList.toggle("hidden",x!==id))}
 function toast(t){document.getElementById("toast").textContent=t;setTimeout(()=>document.getElementById("toast").textContent="",4000)}
 function runTimer(seconds){clearInterval(timerInterval);let left=seconds;const out=document.getElementById("timer");const tick=()=>{out.textContent=Math.floor(left/60).toString().padStart(2,"0")+":"+(left%60).toString().padStart(2,"0");if(left<=0)clearInterval(timerInterval);left--};tick();timerInterval=setInterval(tick,1000)}
-function createRoom(){socket.emit("room:create",{name:roomName.value,hostName:hostName.value,capacity:capacity.value})}
+function createRoom(){
+  const name = document.getElementById("roomName").value.trim();
+  const host = document.getElementById("hostName").value.trim();
+  const cap = document.getElementById("capacity").value;
+
+  if (!name || !host) {
+    toast("نام اتاق و نام میزبان را وارد کن.");
+    return;
+  }
+
+  if (!socket.connected) {
+    toast("اتصال به سرور برقرار نیست. دوباره تلاش کن.");
+    return;
+  }
+
+  socket.emit("room:create", {
+    name: name,
+    hostName: host,
+    capacity: Number(cap)
+  });
+ }
 function joinRoom(){socket.emit("room:join",{name:joinName.value,code:joinCode.value})}
 function startGame(){socket.emit("game:start",currentCode)}
 function copyCode(){navigator.clipboard?.writeText(currentCode).then(()=>toast("کد اتاق کپی شد."),()=>toast("کد: "+currentCode))}
