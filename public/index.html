@@ -1,1 +1,86 @@
-
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MAFIA NIGHT</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#09090d;--panel:#14141c;--red:#bd2538;--red2:#761827;--muted:#a2a0aa;--gold:#c7a46a}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 50% 0%,#3a101b 0%,#111018 36%,#07070a 78%);color:#f5f1ef;font-family:Vazirmatn, sans-serif;min-height:100vh}
+body:before{content:"MAFIA";position:fixed;inset:10% -5% auto;text-align:center;font-size:clamp(100px,25vw,300px);font-weight:800;letter-spacing:15px;color:#fff;opacity:.025;pointer-events:none}
+button,input,select{font:inherit}button{cursor:pointer;border:0}.wrap{max-width:1100px;margin:auto;padding:22px;position:relative;z-index:1}.brand{text-align:center;margin:24px 0 30px}.brand small{letter-spacing:7px;color:var(--gold);font-size:11px}.brand h1{font-size:clamp(36px,8vw,66px);margin:0;letter-spacing:5px;text-shadow:0 8px 35px #a21d35}.brand p{color:#aaa;font-size:13px;margin:0}
+.panel{background:linear-gradient(145deg,#1b1a23ee,#101016f2);border:1px solid #ffffff17;border-radius:20px;padding:24px;box-shadow:0 18px 60px #0009;backdrop-filter:blur(12px);margin:14px auto;max-width:760px}
+h2{margin:0 0 18px;font-size:22px}.muted{color:var(--muted);font-size:13px}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.btn{padding:15px 20px;border-radius:13px;color:white;background:linear-gradient(135deg,#bd2538,#701727);font-weight:700;box-shadow:0 8px 24px #8e1c2d44}.btn.secondary{background:#24232d;border:1px solid #ffffff1a}.btn:disabled{opacity:.45;cursor:not-allowed}.field{display:block;margin:13px 0}.field span{display:block;color:#c5c0c6;font-size:13px;margin-bottom:7px}.field input,.field select{width:100%;padding:13px 14px;border:1px solid #ffffff20;background:#0d0d13;color:#fff;border-radius:11px;outline:none}.field input:focus,.field select:focus{border-color:var(--red)}
+.hidden{display:none!important}.topline{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.code{font-size:24px;color:var(--gold);letter-spacing:5px;font-weight:800}.players{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-top:16px}.player{background:#0d0d13;border:1px solid #ffffff14;border-radius:13px;padding:14px;text-align:center}.player.dead{opacity:.4;text-decoration:line-through}.seat{font-size:24px}.tag{font-size:11px;color:var(--gold)}.log{background:#09090e;border-radius:12px;padding:12px;max-height:160px;overflow:auto;color:#ccc;font-size:13px}.chat{height:170px;overflow:auto;background:#09090e;border-radius:12px;padding:10px;margin:10px 0}.msg{padding:5px 0;border-bottom:1px solid #ffffff0b;font-size:13px}.timer{font-size:32px;color:var(--gold);font-weight:800}.actions{display:flex;gap:8px;flex-wrap:wrap}.actions button{flex:1;min-width:120px}.notice{color:#e5b7bd;background:#42121d55;border:1px solid #a62b4044;padding:10px;border-radius:10px;font-size:12px;margin:12px 0}
+@media(max-width:600px){.wrap{padding:14px}.panel{padding:18px}.grid{grid-template-columns:1fr}.brand{margin-top:32px}}
+</style></head>
+<body><main class="wrap">
+<header class="brand"><small>THE CITY NEVER SLEEPS</small><h1>MAFIA NIGHT</h1><p>شب، رازها را آشکار می‌کند...</p></header>
+<section id="home" class="panel">
+<p class="muted" style="text-align:center;margin-top:0">به شهری خوش آمدی که هیچ‌کس قابل اعتماد نیست.</p>
+<div class="grid"><button class="btn" onclick="show('create')">ساخت اتاق</button><button class="btn secondary" onclick="show('join')">ورود به اتاق</button></div>
+<div class="notice">نسخه آنلاین آزمایشی — برای بازی واقعی، سرور باید اجرا و به اینترنت متصل باشد.</div>
+</section>
+<section id="create" class="panel hidden"><h2>ساخت اتاق جدید</h2>
+<label class="field"><span>نام اتاق</span><input id="roomName" maxlength="30" placeholder="مثلاً شب سرخ"></label>
+<label class="field"><span>نام سازنده / میزبان</span><input id="hostName" maxlength="20" placeholder="نام شما"></label>
+<label class="field"><span>ظرفیت بازیکنان (سازنده جدا از ظرفیت)</span><select id="capacity"><option>6</option><option>8</option><option>10</option><option>12</option><option>14</option><option>16</option><option>18</option><option>20</option><option>22</option><option>24</option></select></label>
+<div class="actions"><button class="btn" onclick="createRoom()">ساخت اتاق</button><button class="btn secondary" onclick="show('home')">بازگشت</button></div></section>
+<section id="join" class="panel hidden"><h2>ورود به اتاق</h2>
+<label class="field"><span>نام بازیکن</span><input id="joinName" maxlength="20" placeholder="نام شما"></label>
+<label class="field"><span>کد اتاق</span><input id="joinCode" maxlength="6" placeholder="مثلاً A4B29C" style="text-transform:uppercase;letter-spacing:4px"></label>
+<div class="actions"><button class="btn" onclick="joinRoom()">ورود</button><button class="btn secondary" onclick="show('home')">بازگشت</button></div></section>
+<section id="lobby" class="panel hidden"><div class="topline"><div><div class="muted">کد دعوت اتاق</div><div class="code" id="roomCode">------</div></div><button class="btn secondary" onclick="copyCode()">کپی کد</button></div>
+<h2 id="roomTitle" style="margin-top:20px"></h2><div class="muted" id="capacityText"></div><div class="players" id="players"></div>
+<div class="notice">میزبان یک نفر جدا از ظرفیت بازیکنان است. برای شروع حداقل ۶ بازیکن لازم است.</div>
+<div class="actions"><button class="btn" id="startBtn" onclick="startGame()">شروع بازی</button><button class="btn secondary" onclick="show('home')">خروج از صفحه</button></div></section>
+<section id="game" class="panel hidden"><div class="topline"><div><div class="muted">اتاق <span id="gameCode"></span></div><h2 id="phaseTitle">شب اول</h2></div><div class="timer" id="timer">--:--</div></div>
+<div class="notice" id="roleBox">نقش شما فقط برای خودتان نمایش داده می‌شود.</div>
+<div class="muted" id="speaker"></div><div class="players" id="gamePlayers"></div>
+<h2 style="margin-top:22px">گفت‌وگو</h2><div class="chat" id="chat"></div><div class="actions"><input id="chatInput" placeholder="پیام..." style="flex:3;min-width:120px;padding:12px;border-radius:10px;background:#0d0d13;color:white;border:1px solid #333"><button class="btn" onclick="sendChat()">ارسال</button></div>
+<div id="nightChoices" class="hidden"><h2 style="margin-top:22px">انتخاب شب</h2><div class="players" id="nightTargets"></div><button class="btn secondary" onclick="nightSkip()" style="margin-top:10px">صرف‌نظر از اقدام</button></div>
+<div id="voteChoices" class="hidden"><h2 style="margin-top:22px">رأی‌گیری</h2><p class="muted">رأی‌گیری از پایان روز دوم فعال می‌شود.</p><div class="players" id="voteTargets"></div></div>
+<h2 style="margin-top:22px">گزارش بازی</h2><div class="log" id="log"></div></section>
+<div id="toast" class="muted" style="text-align:center;min-height:25px"></div>
+</main>
+<script src="/socket.io/socket.io.js"></script><script>
+const socket=io();let currentCode="",isHost=false,myRole="",roomData=null,activeNightRole="",timerInterval=null;
+function show(id){["home","create","join","lobby","game"].forEach(x=>document.getElementById(x).classList.toggle("hidden",x!==id))}
+function toast(t){document.getElementById("toast").textContent=t;setTimeout(()=>document.getElementById("toast").textContent="",4000)}
+function runTimer(seconds){clearInterval(timerInterval);let left=seconds;const out=document.getElementById("timer");const tick=()=>{out.textContent=Math.floor(left/60).toString().padStart(2,"0")+":"+(left%60).toString().padStart(2,"0");if(left<=0)clearInterval(timerInterval);left--};tick();timerInterval=setInterval(tick,1000)}
+function createRoom(){socket.emit("room:create",{name:roomName.value,hostName:hostName.value,capacity:capacity.value})}
+function joinRoom(){socket.emit("room:join",{name:joinName.value,code:joinCode.value})}
+function startGame(){socket.emit("game:start",currentCode)}
+function copyCode(){navigator.clipboard?.writeText(currentCode).then(()=>toast("کد اتاق کپی شد."),()=>toast("کد: "+currentCode))}
+function drawRoom(r){roomData=r;currentCode=r.code;document.getElementById("roomCode").textContent=r.code;document.getElementById("roomTitle").textContent=r.name;document.getElementById("capacityText").textContent=`بازیکنان: ${r.players.length-1} از ${r.capacity} نفر + میزبان`;document.getElementById("players").innerHTML=r.players.map(p=>`<div class="player"><div class="seat">♟</div><b>${esc(p.name)}</b><div class="tag">${p.isHost?"میزبان":p.connected?"آماده":"قطع اتصال"}</div></div>`).join("");document.getElementById("startBtn").classList.toggle("hidden",!isHost);show("lobby")}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+socket.on("room:created",r=>{isHost=true;drawRoom(r)});
+socket.on("room:joined",r=>{isHost=false;drawRoom(r)});
+socket.on("room:update",r=>{roomData=r;if(!document.getElementById("lobby").classList.contains("hidden"))drawRoom(r);drawGamePlayers(r)});
+socket.on("error:message",toast);
+socket.on("game:role",d=>{myRole=d.role;document.getElementById("roleBox").textContent="نقش مخفی شما: "+d.role+(d.allies?.length?" | هم‌تیمی‌ها: "+d.allies.join("، "):"")});
+socket.on("game:log",items=>{document.getElementById("log").innerHTML=items.map(x=>`<div>${esc(x.text)}</div>`).join("");document.getElementById("log").scrollTop=99999});
+socket.on("game:log",()=>{show("game")});
+socket.on("night:status",d=>{document.getElementById("phaseTitle").textContent="شب — نوبت "+d.role;document.getElementById("speaker").textContent="شهر در سکوت فرو رفته است.";document.getElementById("nightChoices").classList.add("hidden");document.getElementById("voteChoices").classList.add("hidden")});
+socket.on("night:turn",d=>{activeNightRole=d.role;document.getElementById("nightChoices").classList.remove("hidden");document.getElementById("nightTargets").innerHTML=d.players.map(p=>`<button class="btn secondary" onclick="nightPick('${p.id}')">${esc(p.name)}</button>`).join("");runTimer(d.seconds)});
+socket.on("night:submitted",toast);
+socket.on("detective:result",d=>toast(d.name+" : "+(d.mafia?"مافیاست":"مافیا نیست")));
+socket.on("day:speaker",d=>{document.getElementById("phaseTitle").textContent="روز "+roomData.day;document.getElementById("speaker").textContent=`نوبت صحبت: ${d.name} (${d.index}/${d.total})`;runTimer(d.seconds || 120);document.getElementById("nightChoices").classList.add("hidden");document.getElementById("voteChoices").classList.add("hidden")});
+socket.on("vote:update",d=>toast(`رأی‌ها: ${d.count} از ${d.total}`));
+socket.on("chat:message",m=>{const el=document.createElement("div");el.className="msg";el.textContent=(m.mafiaOnly?"[گفت‌وگوی مخفی مافیا] ":"")+m.name+": "+m.text;document.getElementById("chat").appendChild(el);document.getElementById("chat").scrollTop=99999});
+function nightPick(id){socket.emit("night:action",{code:currentCode,targetId:id})}
+function nightSkip(){socket.emit("night:action",{code:currentCode,targetId:null})}
+function castVote(id){socket.emit("game:vote",{code:currentCode,targetId:id});toast("رأی شما ثبت شد.")}
+function sendChat(){const v=document.getElementById("chatInput");if(v.value.trim()){socket.emit("chat:send",{code:currentCode,text:v.value});v.value=""}}
+function drawGamePlayers(r){if(!document.getElementById("game").classList.contains("hidden"))document.getElementById("gamePlayers").innerHTML=r.players.map(p=>`<div class="player ${p.alive?"":"dead"}"><div class="seat">${p.alive?"♟":"✕"}</div><b>${esc(p.name)}</b><div class="tag">${p.alive?"در بازی":"خارج از بازی"}</div></div>`).join("")}
+socket.on("room:update",r=>{
+ if(r.phase!=="lobby"){
+  show("game");document.getElementById("gameCode").textContent=r.code;
+  document.getElementById("phaseTitle").textContent=r.phase==="night"?"شب":r.phase==="ended"?"پایان بازی":"روز "+r.day;
+  drawGamePlayers(r);
+  const votes=document.getElementById("voteChoices");
+  if(r.phase==="discussion-ended" && r.day>=2){votes.classList.remove("hidden");document.getElementById("voteTargets").innerHTML=r.players.filter(p=>p.alive).map(p=>`<button class="btn secondary" onclick="castVote('${p.id}')">رأی به ${esc(p.name)}</button>`).join("")}
+  else votes.classList.add("hidden");
+ }
+});
+</script></body></html>
